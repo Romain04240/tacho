@@ -1,0 +1,153 @@
+# Projet Tacho — généré par XcodeGen (`xcodegen generate`).
+#
+# Le .xcodeproj n'est pas versionné : ce fichier est la source de vérité,
+# comme sur Chronio. Un pbxproj généré évite les conflits de fusion illisibles.
+
+name: Tacho
+
+options:
+  bundleIdPrefix: fr.blanc-conseil
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  developmentLanguage: en
+  knownRegions: [Base, fr, en, es]
+
+fileGroups:
+  - project.yml
+  - README.md
+  - Docs
+  - Support
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: "H3W3XYM2NZ"
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    DEVELOPMENT_LANGUAGE: en
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    # Tacho lit /usr/bin (powermetrics au palier 2) et écrit sa base dans
+    # ~/Library/Application Support : le bac à sable est incompatible avec
+    # la collecte système. L'app est distribuée hors Mac App Store (§2).
+    ENABLE_APP_SANDBOX: NO
+    ENABLE_HARDENED_RUNTIME: YES
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+    Release:
+      SWIFT_COMPILATION_MODE: wholemodule
+
+targets:
+  Tacho:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+      - path: Shared
+      - path: Resources
+        excludes: ["Info.plist"]
+    info:
+      path: Resources/Info.plist
+      properties:
+        # §8.1 prévoyait `LSUIElement`. Abandonné : tant que l'application est
+        # de type accessoire, macOS traite sa fenêtre comme une palette et
+        # l'amène sur le bureau actif, y compris par-dessus une application en
+        # plein écran. Une fenêtre de consultation doit se comporter comme une
+        # fenêtre. L'élément de barre de menus, lui, reste.
+        LSUIElement: false
+        CFBundleName: Tacho
+        CFBundleDisplayName: Tacho
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSHumanReadableCopyright: "© 2026 Blanc Conseil. Logiciel libre."
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSSupportsAutomaticTermination: false
+        NSSupportsSuddenTermination: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.blanc-conseil.tacho
+        PRODUCT_NAME: Tacho
+        INFOPLIST_KEY_NSPrincipalClass: NSApplication
+        COMBINE_HIDPI_IMAGES: YES
+        SWIFT_STRICT_CONCURRENCY: complete
+        OTHER_LDFLAGS: ["-lsqlite3"]
+    dependencies:
+      # Le démon est copié dans Contents/MacOS/, à côté de l'exécutable de
+      # l'app : c'est le chemin que déclare `BundleProgram` dans son plist.
+      - target: TachoHelper
+        copy:
+          destination: executables
+          subpath: ""
+        codeSign: true
+    postBuildScripts:
+      - name: Installer le plist du démon
+        # SMAppService exige le plist dans Contents/Library/LaunchDaemons/.
+        # Aucune phase de copie standard ne vise ce dossier ; un script le fait,
+        # avec entrées et sorties déclarées pour rester compatible avec le bac
+        # à sable des scripts de compilation.
+        inputFiles:
+          - $(SRCROOT)/Support/fr.blanc-conseil.tacho.helper.plist
+        outputFiles:
+          - $(BUILT_PRODUCTS_DIR)/$(CONTENTS_FOLDER_PATH)/Library/LaunchDaemons/fr.blanc-conseil.tacho.helper.plist
+        script: |
+          set -e
+          destination="$BUILT_PRODUCTS_DIR/$CONTENTS_FOLDER_PATH/Library/LaunchDaemons"
+          mkdir -p "$destination"
+          cp "$SRCROOT/Support/fr.blanc-conseil.tacho.helper.plist" "$destination/"
+
+  # Le capteur privilégié (§3). Sans horloge, sans état, sans base.
+  TachoHelper:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Helper
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_NAME: tacho-helper
+        PRODUCT_BUNDLE_IDENTIFIER: fr.blanc-conseil.tacho.helper
+        SWIFT_STRICT_CONCURRENCY: complete
+        # Le démon n'a pas de paquet : son Info.plist est intégré au binaire.
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleIdentifier: fr.blanc-conseil.tacho.helper
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
+
+  # Les garde-fous automatisés. `xcodebuild test -scheme Tacho` les exécute.
+  TachoTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      # Les images de référence sont relues depuis le dossier source, pas
+      # depuis le bundle : les déclarer comme ressources ferait échouer la
+      # compilation dès qu'on en supprime une pour la réenregistrer.
+      - path: Tests
+        excludes: ["References/**"]
+    dependencies:
+      - target: Tacho
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: fr.blanc-conseil.tacho.tests
+        SWIFT_STRICT_CONCURRENCY: complete
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Tacho:
+    build:
+      targets:
+        Tacho: all
+        TachoTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - TachoTests

@@ -1,0 +1,20 @@
+# Xcode project — generated from project.yml by XcodeGen.
+Tacho.xcodeproj/
+
+# Build products.
+build/
+build-signed/
+release/
+DerivedData/
+*.xcuserdatad
+*.xcuserstate
+
+# Coverage and profiling leftovers.
+*.profraw
+*.profdata
+
+# Python bytecode from the localisation scripts.
+__pycache__/
+
+# macOS.
+.DS_Store

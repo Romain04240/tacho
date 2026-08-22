@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>fr.blanc-conseil.tacho.helper</string>
+
+    <!-- Chemin relatif au paquet de l'application : c'est ce que
+         SMAppService.daemon attend d'un démon livré dans un bundle. -->
+    <key>BundleProgram</key>
+    <string>Contents/MacOS/tacho-helper</string>
+
+    <!-- Le démon est lancé à la demande, quand l'application ouvre la
+         connexion, et non au démarrage de la machine. -->
+    <key>MachServices</key>
+    <dict>
+        <key>fr.blanc-conseil.tacho.helper.xpc</key>
+        <true/>
+    </dict>
+
+    <!-- Rattache le démon à l'application dans les Réglages Système : c'est ce
+         qui fait apparaître « Tacho » plutôt qu'un identifiant nu dans la
+         liste des ouvertures. -->
+    <key>AssociatedBundleIdentifiers</key>
+    <array>
+        <string>fr.blanc-conseil.tacho</string>
+    </array>
+
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+
+    <!-- Priorité basse : le démon ne doit jamais disputer du temps aux
+         processus qu'il mesure (§10). -->
+    <key>ProcessType</key>
+    <string>Background</string>
+    <key>LowPriorityIO</key>
+    <true/>
+</dict>
+</plist>
