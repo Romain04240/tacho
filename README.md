@@ -259,16 +259,6 @@ format placeholder is checked for in all three languages.
 
 ---
 
-## Design notes
-
-[`Docs/ecarts-specification.md`](Docs/ecarts-specification.md) documents forty-two
-deliberate departures from the original specification, each with its reason.
-It is written in French, and it is the honest history of the project: the
-measurement bug, the crash class that was eliminated rather than patched, the
-choices that were reversed after use.
-
----
-
 ## Licence
 
 MIT — see [LICENSE](LICENSE).
