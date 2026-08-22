@@ -55,12 +55,13 @@ targets:
     info:
       path: Resources/Info.plist
       properties:
-        # §8.1 prévoyait `LSUIElement`. Abandonné : tant que l'application est
-        # de type accessoire, macOS traite sa fenêtre comme une palette et
-        # l'amène sur le bureau actif, y compris par-dessus une application en
-        # plein écran. Une fenêtre de consultation doit se comporter comme une
-        # fenêtre. L'élément de barre de menus, lui, reste.
-        LSUIElement: false
+        # §8.1 : Tacho démarre en élément de barre de menus, donc sans place
+        # dans le Dock — un enregistreur qui n'affiche rien n'a pas à en
+        # occuper une. Il devient une application ordinaire le temps qu'une
+        # fenêtre est ouverte (voir `ActivationPolicy`) : sans cette bascule,
+        # macOS traiterait sa fenêtre comme une palette et l'amènerait sur le
+        # bureau actif, y compris par-dessus une application en plein écran.
+        LSUIElement: true
         CFBundleName: Tacho
         CFBundleDisplayName: Tacho
         CFBundleShortVersionString: $(MARKETING_VERSION)

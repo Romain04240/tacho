@@ -81,6 +81,10 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     /// fenêtre, comme pour n'importe quelle autre application — au lieu de la
     /// poser sur le bureau courant.
     func present() {
+        // L'ordre compte : ordinaire d'abord, activation ensuite. C'est ce qui
+        // fait basculer macOS vers le bureau de la fenêtre au lieu de la poser
+        // sur celui où l'on se trouve.
+        ActivationPolicy.becomeRegular()
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
         model.windowBecameVisible()
@@ -93,5 +97,8 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     /// Elle cesse en revanche de faire calculer quoi que ce soit (§10).
     func windowWillClose(_ notification: Notification) {
         model.windowBecameHidden()
+        // Plus de fenêtre, plus de place dans le Dock : Tacho redevient ce
+        // qu'il est le reste du temps, un élément de barre de menus.
+        ActivationPolicy.becomeAccessoryIfNoWindowRemains(excluding: window)
     }
 }

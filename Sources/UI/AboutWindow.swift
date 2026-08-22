@@ -9,12 +9,20 @@ import AppKit
 /// paragraphe lisible d'un seul regard, ce qui est bien le minimum pour un
 /// texte dont l'unique raison d'être est d'être lu.
 @MainActor
-final class AboutWindowController {
+final class AboutWindowController: NSObject, NSWindowDelegate {
 
     static let shared = AboutWindowController()
+
+    nonisolated func windowWillClose(_ notification: Notification) {
+        let closing = notification.object as? NSWindow
+        Task { @MainActor in
+            ActivationPolicy.becomeAccessoryIfNoWindowRemains(excluding: closing)
+        }
+    }
     private var window: NSWindow?
 
     func present() {
+        ActivationPolicy.becomeRegular()
         if let window {
             NSApp.activate(ignoringOtherApps: true)
             window.makeKeyAndOrderFront(nil)
@@ -31,6 +39,7 @@ final class AboutWindowController {
         window.center()
         window.isReleasedWhenClosed = false
         self.window = window
+        window.delegate = AboutWindowController.shared
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }

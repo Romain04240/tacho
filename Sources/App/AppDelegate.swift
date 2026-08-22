@@ -12,10 +12,12 @@ enum TachoMain {
         let application = NSApplication.shared
         let delegate = AppDelegate()
         application.delegate = delegate
-        // Application ordinaire : sa fenêtre appartient au bureau où elle vit,
-        // et l'activer fait basculer macOS vers ce bureau au lieu de poser la
-        // fenêtre par-dessus ce que l'utilisateur regardait.
-        application.setActivationPolicy(.regular)
+        // Élément de barre de menus au démarrage : sans fenêtre à montrer,
+        // Tacho n'a pas à occuper une place dans le Dock. Il devient une
+        // application ordinaire dès qu'une fenêtre s'ouvre — voir
+        // `ActivationPolicy`, qui explique pourquoi la bascule est nécessaire
+        // dans ce sens-là aussi.
+        application.setActivationPolicy(.accessory)
         application.run()
     }
 }
