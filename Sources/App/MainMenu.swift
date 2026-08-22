@@ -28,7 +28,7 @@ enum MainMenu {
     private static func applicationMenu() -> NSMenu {
         let menu = NSMenu(title: "Tacho")
         menu.addItem(withTitle: String(localized: "À propos de Tacho"),
-                     action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
+                     action: #selector(AppDelegate.showAbout),
                      keyEquivalent: "")
         menu.addItem(.separator())
 

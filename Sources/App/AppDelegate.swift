@@ -206,6 +206,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Cibles des éléments de menu, qui passent par la chaîne de répondeurs.
     @objc func showMainWindowAction() { showMainWindow() }
 
+    /// La fenêtre « À propos », augmentée de l'origine du nom.
+    ///
+    /// « Tacho » ne dit rien à personne tant qu'on n'a pas fait le lien avec le
+    /// tachygraphe — et ce lien est l'explication la plus courte de ce que
+    /// l'application fait. Autant le dire là où on va le chercher.
+    @objc func showAbout() {
+        let text = String(localized: """
+            « Tacho » vient du tachygraphe : le disque que les poids lourds \
+            embarquent depuis les années 1950. Il tourne avec le véhicule et \
+            enregistre en continu la vitesse, les temps de conduite, les \
+            arrêts. Personne ne le regarde pendant le trajet — on le lit \
+            après, pour comprendre ce qui s'est passé.
+
+            C'est exactement ce que fait cette application pour un Mac.
+            """)
+        let style = NSMutableParagraphStyle()
+        style.alignment = .natural
+        style.lineSpacing = 2
+        let credits = NSAttributedString(string: text, attributes: [
+            .font: NSFont.systemFont(ofSize: 11),
+            .foregroundColor: NSColor.secondaryLabelColor,
+            .paragraphStyle: style,
+        ])
+        NSApp.activate(ignoringOtherApps: true)
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
+    }
+
     @objc func openSettings() {
         showMainWindow()
         model?.showsSettings = true

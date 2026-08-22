@@ -60,7 +60,7 @@ struct OnboardingStep {
     static let all: [OnboardingStep] = [
         .init(stop: .dial,
               title: "Le tachygraphe",
-              detail: "La plage entière, en un disque : chaque rayon est un instant, sa longueur la charge. Survolez-le pour lire une minute précise ; cliquez pour l'isoler sur toute la fenêtre."),
+              detail: "Comme le disque d'un tachygraphe de camion : il tourne avec la machine et garde la trace. Un rayon par instant, sa longueur la charge. Survolez pour lire une minute, cliquez pour l'isoler."),
         .init(stop: .diagnosis,
               title: "La conclusion",
               detail: "Ce que Tacho retient de la période, en une ligne. Cliquez pour voir tous les constats, ce qu'ils signifient et, quand c'est honnête, ce qu'on peut y faire."),

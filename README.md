@@ -20,6 +20,17 @@ Signed and notarised by Apple — macOS 14 or later.
 
 ---
 
+## Why "Tacho"
+
+A **tachograph** is the paper disc lorries have carried since the 1950s. It
+turns with the vehicle and records continuously — speed, driving time, stops.
+Nobody watches it during the journey. It is read *afterwards*, to understand
+what happened.
+
+That is exactly what this app does for a Mac, and why its main view is a disc.
+
+---
+
 ## The problem
 
 Activity Monitor tells you what is happening **now**. That is almost never when
