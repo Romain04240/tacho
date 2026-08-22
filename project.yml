@@ -42,6 +42,11 @@ settings:
       SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
     Release:
       SWIFT_COMPILATION_MODE: wholemodule
+      # Xcode injecte `com.apple.security.get-task-allow` — l'autorisation qui
+      # permet à un débogueur de s'attacher au processus. Elle est légitime en
+      # développement et rédhibitoire à la distribution : le service de
+      # notarisation d'Apple rejette l'archive sans autre forme de procès.
+      CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
 
 targets:
   Tacho:

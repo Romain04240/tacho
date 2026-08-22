@@ -24,6 +24,18 @@ xcodebuild -project Tacho.xcodeproj -scheme Tacho -configuration Release \
     build 2>&1 | tail -2
 
 echo "▸ vérification"
+# L'autorisation de débogage fait rejeter l'archive par le service de
+# notarisation, et l'erreur n'arrive qu'après plusieurs minutes d'attente.
+# La chercher ici coûte une seconde.
+for binary in "$APP" "$APP/Contents/MacOS/tacho-helper"; do
+    if codesign -d --entitlements - --xml "$binary" 2>/dev/null \
+        | plutil -convert xml1 -o - - 2>/dev/null | grep -q "get-task-allow"; then
+        echo "  ✘ $(basename "$binary") demande get-task-allow — la notarisation refusera."
+        echo "    Supprimez le dossier $DERIVED et recompilez."
+        exit 1
+    fi
+done
+echo "  ✔ aucune autorisation de débogage"
 for binary in "$APP" "$APP/Contents/MacOS/tacho-helper"; do
     authority=$(codesign -dv --verbose=2 "$binary" 2>&1 | grep '^Authority=' | head -1)
     case "$authority" in
