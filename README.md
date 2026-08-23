@@ -8,7 +8,7 @@ A flight recorder for macOS — it runs quietly, remembers, and answers afterwar
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-1d1d1f?logo=apple&logoColor=white)](#building-it)
 [![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)](#building-it)
 [![No network access](https://img.shields.io/badge/network-no%20permission%20requested-2ea44f)](#nothing-leaves-your-machine)
-[![55 tests](https://img.shields.io/badge/tests-55-2ea44f)](Tests)
+[![58 tests](https://img.shields.io/badge/tests-58-2ea44f)](Tests)
 [![English · Français · Español](https://img.shields.io/badge/languages-EN%20%C2%B7%20FR%20%C2%B7%20ES-0a7cba)](#three-languages)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-0a7cba)](LICENSE)
 
@@ -89,6 +89,13 @@ follows the load, and the badge follows the thermal state macOS reports:
 * **Serious** — macOS is reducing performance to contain heat. *This is the
   moment the machine feels slow.*
 * **Critical** — heavy throttling to protect the hardware.
+
+The disc also **turns at the pace of the load** — faster when the machine works
+harder. It is the one thing Tacho tells you continuously without opening
+anything. The frame rate is capped at sixteen per second, lowered to five on
+battery, and the animation stops when the machine sleeps or when the system asks
+for reduced motion: an app that measures power draw has no business wasting it.
+The load percentage can be shown next to the icon, and is off by default.
 
 Under the badge, the processes that stand out right now, averaged over the last
 readings rather than sampled from a single instant — a one-off spike is not a
@@ -251,7 +258,7 @@ xcodebuild -project Tacho.xcodeproj -scheme Tacho -configuration Debug build
 versioned.
 
 ```sh
-./Scripts/check.sh        # static analysis, build, warnings, 55 tests
+./Scripts/check.sh        # static analysis, build, warnings, 58 tests
 ./Scripts/release.sh      # Release build, Developer ID signed and verified
 ./Scripts/sync-strings.sh # update the string catalogue from the code
 ```
@@ -262,11 +269,12 @@ names no cause. `Scripts/release.sh` enforces it and checks the result.
 
 ### Testing
 
-Fifty-five tests across six suites: measurement correctness (including the mach
-time-base conversion that made every CPU figure forty-two times too large until
-it was caught), storage and migration, robustness, rendering — compared against
-reference images — the privileged tier, and the translations, where a lost
-format placeholder is checked for in all three languages.
+Fifty-eight tests across seven suites: measurement correctness (including the
+mach time-base conversion that made every CPU figure forty-two times too large
+until it was caught), storage and migration, robustness, rendering — compared
+against reference images — the privileged tier, the translations, where a lost
+format placeholder is checked for in all three languages, and the animated icon,
+whose frame rate is held to a ceiling by test.
 
 ---
 

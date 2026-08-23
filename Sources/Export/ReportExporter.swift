@@ -214,6 +214,26 @@ enum Settings {
         static let retention = "TachoRetentionDays"
         static let batteryInterval = "TachoBatteryInterval"
         static let launchAtLogin = "TachoLaunchAtLogin"
+        static let animateIcon = "TachoAnimateStatusIcon"
+        static let showLoadInMenuBar = "TachoShowLoadInMenuBar"
+    }
+
+    /// L'icône tourne-t-elle au rythme de la charge ?
+    ///
+    /// Active par défaut : c'est la seule information que Tacho donne en
+    /// permanence sans qu'on ait à ouvrir quoi que ce soit.
+    static var animateStatusIcon: Bool {
+        get { UserDefaults.standard.object(forKey: Key.animateIcon) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: Key.animateIcon) }
+    }
+
+    /// Le pourcentage de charge, écrit à côté de l'icône.
+    ///
+    /// Éteint par défaut : la barre de menus est une denrée rare, et le disque
+    /// dit déjà l'essentiel. Ceux qui veulent le chiffre le veulent vraiment.
+    static var showsLoadInMenuBar: Bool {
+        get { UserDefaults.standard.bool(forKey: Key.showLoadInMenuBar) }
+        set { UserDefaults.standard.set(newValue, forKey: Key.showLoadInMenuBar) }
     }
 
     static var anonymiseExports: Bool {

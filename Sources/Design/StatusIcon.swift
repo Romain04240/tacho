@@ -46,19 +46,36 @@ enum StatusIcon {
         }
     }
 
-    /// Les quatre images sont construites une fois pour toutes au lancement.
-    /// §7.3 : redessinée uniquement au changement d'état, jamais à chaque tick.
-    private static let cache: [ThermalLevel: NSImage] = {
-        var images: [ThermalLevel: NSImage] = [:]
-        for level in ThermalLevel.allCases { images[level] = render(level) }
+    /// Nombre de positions de l'anneau sur un tour.
+    ///
+    /// L'anneau est découpé en six segments ; il suffit donc de six positions
+    /// pour revenir à l'identique. On en dessine le double, pour que le
+    /// mouvement reste fluide sans multiplier les images.
+    static let phases = 12
+
+    /// Toutes les images sont construites une fois pour toutes au lancement.
+    /// §7.3 : redessinée uniquement au changement d'état, jamais à chaque tick
+    /// — ce qui vaut aussi pour l'animation, qui permute des images déjà
+    /// prêtes au lieu d'en fabriquer douze par seconde.
+    private static let cache: [ThermalLevel: [NSImage]] = {
+        var images: [ThermalLevel: [NSImage]] = [:]
+        for level in ThermalLevel.allCases {
+            images[level] = (0 ..< phases).map { render(level, phase: $0) }
+        }
         return images
     }()
 
     static func image(for level: ThermalLevel) -> NSImage {
-        cache[level] ?? render(level)
+        image(for: level, phase: 0)
     }
 
-    private static func render(_ level: ThermalLevel) -> NSImage {
+    /// L'icône à une position donnée de l'anneau.
+    static func image(for level: ThermalLevel, phase: Int) -> NSImage {
+        let frames = cache[level] ?? [render(level, phase: 0)]
+        return frames[safe: ((phase % phases) + phases) % phases] ?? frames[0]
+    }
+
+    private static func render(_ level: ThermalLevel, phase: Int) -> NSImage {
         let recipe = recipe(for: level)
         let scale = renderSize / designBox
         let size = NSSize(width: renderSize, height: renderSize)
@@ -76,10 +93,27 @@ enum StatusIcon {
 
             // L'anneau. Son opacité porte une part de l'information : à
             // `nominal` il s'efface presque, ce qui est le comportement voulu.
+            //
+            // Il est **segmenté**, et c'est sa rotation qui anime l'icône : un
+            // disque de tachygraphe tourne, il ne court pas. Le tracé, lui, ne
+            // bouge jamais — c'est l'enregistrement, il n'a pas à tourner avec
+            // le support.
             let ring = NSBezierPath(ovalIn: CGRect(x: -9.5, y: -9.5, width: 19, height: 19))
             ring.lineWidth = recipe.ringWidth
+            let circumference = 2 * CGFloat.pi * 9.5
+            let segment = circumference / 6
+            ring.setLineDash([segment * 0.62, segment * 0.38], count: 2, phase: 0)
+            ring.lineCapStyle = .round
             NSColor.black.withAlphaComponent(recipe.ringOpacity).setStroke()
+
+            // La rotation s'applique à l'anneau seul : on la pose et on la
+            // retire autour de son tracé.
+            let turn = NSAffineTransform()
+            turn.rotate(byDegrees: CGFloat(phase) * 360 / CGFloat(phases))
+            NSGraphicsContext.saveGraphicsState()
+            turn.concat()
             ring.stroke()
+            NSGraphicsContext.restoreGraphicsState()
 
             // Le tracé. Les ordonnées du SVG descendent, celles d'AppKit montent.
             let trace = NSBezierPath()

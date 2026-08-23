@@ -253,3 +253,56 @@ struct RenderingGuardrails {
                 "\(size) octets pour \(document.pageCount) pages : le rendu est probablement rastérisé")
     }
 }
+
+/// L'icône de barre de menus qui tourne.
+///
+/// L'idée vient de RunCat, qui monte jusqu'à cent images par seconde. Pour une
+/// application dont l'argument est de mesurer la consommation, ce serait une
+/// faute : ces tests fixent le plafond et interdisent qu'il remonte.
+@MainActor
+@Suite("Icône animée")
+struct StatusIconGuardrails {
+
+    @Test("Chaque état a douze positions, toutes distinctes")
+    func phasesAreDistinct() throws {
+        for level in ThermalLevel.allCases {
+            var seen = Set<Data>()
+            for phase in 0 ..< StatusIcon.phases {
+                let image = StatusIcon.image(for: level, phase: phase)
+                let data = try #require(image.tiffRepresentation)
+                seen.insert(data)
+                #expect(image.isTemplate,
+                        "l'icône doit rester monochrome pour suivre le thème")
+            }
+            #expect(seen.count == StatusIcon.phases,
+                    "« \(level.label) » : \(seen.count) positions distinctes sur \(StatusIcon.phases)")
+        }
+    }
+
+    @Test("La position boucle au lieu de déborder")
+    func phasesWrapAround() throws {
+        let first = try #require(StatusIcon.image(for: .nominal, phase: 0).tiffRepresentation)
+        let looped = try #require(
+            StatusIcon.image(for: .nominal, phase: StatusIcon.phases).tiffRepresentation)
+        #expect(first == looped)
+    }
+
+    @Test("La cadence reste dans ses bornes, batterie comprise")
+    func rateStaysWithinBounds() {
+        // Au repos comme à pleine charge, et sur toute la plage entre les deux.
+        #expect(StatusIconAnimator.rate(load: 0, onBattery: false) == 1.5)
+        #expect(StatusIconAnimator.rate(load: 100, onBattery: false) == 16)
+        #expect(StatusIconAnimator.rate(load: 100, onBattery: true) == 5)
+
+        for load in stride(from: 0.0, through: 100.0, by: 5) {
+            let plugged = StatusIconAnimator.rate(load: load, onBattery: false)
+            let battery = StatusIconAnimator.rate(load: load, onBattery: true)
+            #expect(plugged <= 16, "\(load) % : \(plugged) images/s dépasse le plafond")
+            #expect(battery <= plugged, "\(load) % : la batterie ne doit jamais coûter plus cher")
+            #expect(plugged >= 1.5)
+        }
+        // Une valeur aberrante ne doit pas produire un minuteur affolé.
+        #expect(StatusIconAnimator.rate(load: 10_000, onBattery: false) == 16)
+        #expect(StatusIconAnimator.rate(load: -50, onBattery: false) == 1.5)
+    }
+}

@@ -1123,6 +1123,28 @@
         }
       }
     },
+    "Afficher le pourcentage à côté de l'icône": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the percentage next to the icon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar el porcentaje junto al icono"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le pourcentage à côté de l'icône"
+          }
+        }
+      }
+    },
     "AirDrop, Handoff, presse-papiers universel.": {
       "localizations": {
         "en": {
@@ -3590,6 +3612,28 @@
         }
       }
     },
+    "Faire tourner l'icône au rythme de la charge": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn the icon at the pace of the load"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Girar el icono al ritmo de la carga"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faire tourner l'icône au rythme de la charge"
+          }
+        }
+      }
+    },
     "Fenêtre": {
       "localizations": {
         "en": {
@@ -5878,6 +5922,28 @@
         }
       }
     },
+    "Le disque dit qu'il se passe quelque chose ; le chiffre dit combien. La barre de menus étant une place rare, il est éteint par défaut.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The disc says something is happening; the figure says how much. Menu bar space being scarce, it is off by default."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El disco indica que algo ocurre; la cifra dice cuánto. Como el espacio en la barra de menús es escaso, está desactivado por omisión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le disque dit qu'il se passe quelque chose ; le chiffre dit combien. La barre de menus étant une place rare, il est éteint par défaut."
+          }
+        }
+      }
+    },
     "Le disque est occupé à %lld %%, il ne reste que %@. En dessous d'environ 10 %% de libre, macOS ne peut plus compresser la mémoire ni utiliser le fichier d'échange confortablement — ce qui ralentit tout, indépendamment de la charge processeur.": {
       "localizations": {
         "en": {
@@ -5896,6 +5962,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le disque est occupé à %lld %%, il ne reste que %@. En dessous d'environ 10 %% de libre, macOS ne peut plus compresser la mémoire ni utiliser le fichier d'échange confortablement — ce qui ralentit tout, indépendamment de la charge processeur."
+          }
+        }
+      }
+    },
+    "Le disque tourne d'autant plus vite que la machine travaille — la seule information que Tacho donne en permanence sans qu'on ouvre quoi que ce soit. La cadence est plafonnée, et réduite sur batterie.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The disc turns faster the harder the machine works — the one thing Tacho tells you continuously without opening anything. The rate is capped, and lowered on battery."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El disco gira más rápido cuanto más trabaja la máquina: lo único que Tacho indica de forma continua sin abrir nada. La cadencia está limitada, y se reduce con batería."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le disque tourne d'autant plus vite que la machine travaille — la seule information que Tacho donne en permanence sans qu'on ouvre quoi que ce soit. La cadence est plafonnée, et réduite sur batterie."
           }
         }
       }
@@ -6776,6 +6864,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Marquer comme lu"
+          }
+        }
+      }
+    },
+    "Marquer un constat comme lu range le rappel, pas le fait : si la situation empire — un plantage de plus, un disque qui se remplit — il revient de lui-même.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marking a finding as read puts away the reminder, not the fact: if things get worse — one more crash, a disk filling up — it comes back on its own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar una observación como leída retira el aviso, no el hecho: si la situación empeora —un bloqueo más, un disco que se llena— vuelve por sí sola."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer un constat comme lu range le rappel, pas le fait : si la situation empire — un plantage de plus, un disque qui se remplit — il revient de lui-même."
           }
         }
       }

@@ -45,8 +45,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             recorder.onStateChange = { [weak statusItem] level in
                 statusItem?.updateIcon(for: level)
             }
+            model.statusItem = statusItem
+            model.onTick = { [weak statusItem] tick in
+                statusItem?.updateLoad(tick)
+            }
             MainMenu.install()
-            self.systemEvents = SystemEvents(recorder: recorder)
+            self.systemEvents = SystemEvents(recorder: recorder,
+                                             statusItem: statusItem)
             NSWorkspace.shared.notificationCenter.addObserver(
                 forName: NSWorkspace.willPowerOffNotification, object: nil, queue: .main
             ) { [weak self] _ in
@@ -224,6 +229,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func showMainWindow() {
         guard let model else { return }
+        // La bascule vient **avant la création** de la fenêtre, et pas
+        // seulement avant son affichage. macOS attribue un bureau à une
+        // fenêtre au moment où elle naît : née pendant que Tacho était encore
+        // un accessoire, elle atterrissait sur le bureau courant — donc
+        // par-dessus l'application en plein écran qu'on regardait. Née alors
+        // que l'application est ordinaire, elle a son propre bureau, et
+        // l'activation nous y emmène.
+        ActivationPolicy.becomeRegular()
         if window == nil { window = MainWindowController(model: model) }
         window?.present()
     }
@@ -249,7 +262,7 @@ final class SystemEvents {
 
     private var tokens: [any NSObjectProtocol] = []
 
-    init(recorder: Recorder) {
+    init(recorder: Recorder, statusItem: StatusItemController?) {
         let workspace = NSWorkspace.shared.notificationCenter
 
         // §6.2 : `app_launch` et `app_quit`. Prévus par la spécification et
@@ -270,12 +283,16 @@ final class SystemEvents {
             })
         }
         tokens.append(workspace.addObserver(forName: NSWorkspace.willSleepNotification,
-                                            object: nil, queue: .main) { _ in
+                                            object: nil, queue: .main) { [weak statusItem] _ in
             recorder.suspend(reason: .sleep)
+            // Rien ne tourne pendant que la machine dort : un minuteur qui
+            // continue empêche les états de veille profonds.
+            MainActor.assumeIsolated { statusItem?.suspendAnimation() }
         })
         tokens.append(workspace.addObserver(forName: NSWorkspace.didWakeNotification,
-                                            object: nil, queue: .main) { _ in
+                                            object: nil, queue: .main) { [weak statusItem] _ in
             recorder.resume(reason: .wake)
+            MainActor.assumeIsolated { statusItem?.resumeAnimation() }
         })
 
         let distributed = DistributedNotificationCenter.default()

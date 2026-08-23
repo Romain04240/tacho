@@ -180,6 +180,15 @@ final class AppModel {
     private(set) var tierTwo: HelperClient.Availability = .notInstalled
     var tierTwoAvailable: Bool { tierTwo.isUsable }
 
+    /// Prévenu à chaque relevé, après ingestion. Sert à l'élément de barre de
+    /// menus, qui règle la cadence de son animation sur la charge mesurée —
+    /// sans jamais mesurer lui-même.
+    var onTick: ((Tick) -> Void)?
+
+    /// L'élément de barre de menus, pour que les réglages qui le concernent
+    /// prennent effet sans attendre le relevé suivant.
+    weak var statusItem: StatusItemController?
+
     /// La visite guidée. Elle vit dans le modèle plutôt que dans la vue :
     /// elle ouvre la colonne d'historique, et les réglages doivent pouvoir la
     /// relancer.
@@ -260,7 +269,10 @@ final class AppModel {
     // MARK: Temps réel
 
     func attach() {
-        recorder.onTick = { [weak self] tick in self?.ingest(tick) }
+        recorder.onTick = { [weak self] tick in
+            self?.ingest(tick)
+            self?.onTick?(tick)
+        }
         recorder.onTierTwoChange = { [weak self] availability in
             self?.tierTwo = availability
         }

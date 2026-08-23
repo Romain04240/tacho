@@ -195,23 +195,22 @@ private struct DiagnosisDetail: View {
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        // Seuls les constats qui décrivent la machine sont
-                        // acquittables : ceux de la période disparaissent dès
-                        // qu'on change de plage.
-                        if finding.isPersistent {
-                            Button {
+                        // Tous les constats sont acquittables. Sur une plage
+                        // de 24 h, un pic de la nuit dernière reste affiché
+                        // toute la journée : une alerte qu'on ne peut pas
+                        // ranger cesse d'être une alerte.
+                        Button {
                                 if read { FindingLog.forget(finding) }
                                 else { FindingLog.acknowledge(finding) }
                                 revision += 1
                                 onChange()
-                            } label: {
-                                Label(read ? "Rappeler" : "Marquer comme lu",
-                                      systemImage: read ? "arrow.uturn.backward" : "checkmark")
-                                    .font(.system(size: 9.5))
-                            }
-                            .buttonStyle(.plain)
-                            .foregroundStyle(Palette.accent)
+                        } label: {
+                            Label(read ? "Rappeler" : "Marquer comme lu",
+                                  systemImage: read ? "arrow.uturn.backward" : "checkmark")
+                                .font(.system(size: 9.5))
                         }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Palette.accent)
                     }
                 }
                 .id(revision)
@@ -219,7 +218,7 @@ private struct DiagnosisDetail: View {
             }
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("Les plantages sortent d'eux-mêmes au bout de sept jours ; les marquer comme lus range seulement le rappel, jusqu'à ce qu'un nouveau survienne.")
+                Text("Marquer un constat comme lu range le rappel, pas le fait : si la situation empire — un plantage de plus, un disque qui se remplit — il revient de lui-même.")
                 Text("Tous les constats, lus ou non, figurent en première page du rapport exporté : le technicien qui le reçoit ne les a pas lus, lui.")
             }
             .font(.system(size: 9.5))

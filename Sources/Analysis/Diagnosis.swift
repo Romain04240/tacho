@@ -36,7 +36,6 @@ struct Diagnosis: Sendable {
         /// persistera d'un jour à l'autre, donc il mérite d'être acquittable.
         /// Les constats de période, eux, disparaissent dès qu'on change de
         /// plage — les acquitter n'aurait pas de sens.
-        var isPersistent: Bool { kind == .crashes || kind == .battery }
 
         /// Un intitulé court, pour la bannière.
         ///

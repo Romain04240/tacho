@@ -21,6 +21,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         thermal: .nominal, contributors: [], timestamp: nil))
     private var headerItem: NSMenuItem?
     private var markItem: NSMenuItem?
+    private var animator: StatusIconAnimator?
 
     init(model: AppModel, delegate: AppDelegate) {
         self.model = model
@@ -29,8 +30,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         super.init()
 
         item.button?.image = StatusIcon.image(for: .nominal)
-        item.button?.imagePosition = .imageOnly
         item.button?.toolTip = "Tacho"
+        // Le chiffre, quand il est demandé, se pose à droite du disque, en
+        // chasse fixe : sans elle il danserait d'un dixième à l'autre.
+        item.button?.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         // Le menu n'est pas confié à `NSStatusItem` : il le poserait aligné sur
         // le bord gauche de l'icône, alors qu'il est bien plus large qu'elle et
         // part donc en biais vers la droite. On le présente nous-mêmes, centré.
@@ -40,6 +43,45 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
         menu.delegate = self
         build(menu)
+
+        animator = StatusIconAnimator { [weak self] image in
+            self?.item.button?.image = image
+        }
+        applyLoadDisplay()
+    }
+
+    /// Le pourcentage de charge à côté de l'icône, s'il est demandé.
+    ///
+    /// C'est la seule fonctionnalité du menu de RunCat, et elle est utile :
+    /// le disque dit qu'il se passe quelque chose, le chiffre dit combien.
+    private func applyLoadDisplay() {
+        guard let button = item.button else { return }
+        if Settings.showsLoadInMenuBar {
+            button.imagePosition = .imageLeading
+            button.title = " " + Formatters.percent(model.liveCPU)
+        } else {
+            button.imagePosition = .imageOnly
+            button.title = ""
+        }
+    }
+
+    /// Une mesure fraîche : la cadence de rotation et le chiffre en dépendent.
+    func updateLoad(_ tick: Tick) {
+        animator?.setLoad(tick.sample.cpuTotal ?? 0,
+                          onBattery: (tick.sample.powerSource ?? 1) == 0)
+        if Settings.showsLoadInMenuBar {
+            item.button?.title = " " + Formatters.percent(model.liveCPU)
+        }
+    }
+
+    /// Mise en veille et réveil : rien ne tourne pendant que la machine dort.
+    func suspendAnimation() { animator?.suspend() }
+    func resumeAnimation() { animator?.resume() }
+
+    /// Les réglages ont changé.
+    func refreshPresentation() {
+        applyLoadDisplay()
+        animator?.setLoad(model.liveCPU ?? 0, onBattery: false)
     }
 
     private let menu = NSMenu()
@@ -83,7 +125,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     #endif
 
     func updateIcon(for level: ThermalLevel) {
-        item.button?.image = StatusIcon.image(for: level)
+        animator?.setLevel(level)
     }
 
     // MARK: Construction

@@ -15,6 +15,8 @@ struct SettingsSheet: View {
     @State private var batteryInterval = Settings.batteryInterval
     @State private var registrationError: String?
     @State private var language = LanguageSetting.selected
+    @State private var animateIcon = Settings.animateStatusIcon
+    @State private var showsLoad = Settings.showsLoadInMenuBar
     @State private var askedToRelaunch = false
 
     var body: some View {
@@ -65,6 +67,24 @@ struct SettingsSheet: View {
                     .onChange(of: language) { _, code in
                         LanguageSetting.apply(code)
                         askedToRelaunch = true
+                    }
+
+                    Toggle(isOn: $animateIcon) {
+                        Text("Faire tourner l'icône au rythme de la charge")
+                        Text("Le disque tourne d'autant plus vite que la machine travaille — la seule information que Tacho donne en permanence sans qu'on ouvre quoi que ce soit. La cadence est plafonnée, et réduite sur batterie.")
+                    }
+                    .onChange(of: animateIcon) { _, value in
+                        Settings.animateStatusIcon = value
+                        model.statusItem?.refreshPresentation()
+                    }
+
+                    Toggle(isOn: $showsLoad) {
+                        Text("Afficher le pourcentage à côté de l'icône")
+                        Text("Le disque dit qu'il se passe quelque chose ; le chiffre dit combien. La barre de menus étant une place rare, il est éteint par défaut.")
+                    }
+                    .onChange(of: showsLoad) { _, value in
+                        Settings.showsLoadInMenuBar = value
+                        model.statusItem?.refreshPresentation()
                     }
 
                     LabeledContent {
