@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """Ajoute des traductions au catalogue existant, sans rien y perdre.
 
-Le catalogue complet a été fabriqué une fois (`build.py`) ; ensuite, chaque
-chaîne nouvelle passe par ici. On repart du catalogue, jamais de zéro : une
-reconstruction complète effacerait tout ce qui a déjà été traduit.
+Le catalogue complet a été fabriqué une fois ; ensuite, chaque chaîne nouvelle
+passe par ici. On repart du catalogue, jamais de zéro : une reconstruction
+complète effacerait tout ce qui a déjà été traduit.
 
 Usage : python3 Scripts/loc/add.py Scripts/loc/extra_<nom>.py
 """
