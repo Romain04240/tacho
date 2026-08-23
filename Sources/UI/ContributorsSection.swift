@@ -43,7 +43,10 @@ struct ContributorsSection: View {
 
             Spacer()
 
-            Picker("", selection: Binding(
+            // Étiquette vide **explicite** : `Picker("")` fabrique une chaîne
+            // localisable sans contenu, qui revient hanter le catalogue à
+            // chaque synchronisation.
+            Picker(selection: Binding(
                 get: { model.metric },
                 set: { model.metric = $0 })
             ) {
@@ -55,6 +58,8 @@ struct ContributorsSection: View {
                         Label(metric.label, systemImage: metric.symbol).tag(metric)
                     }
                 }
+            } label: {
+                EmptyView()
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -91,9 +96,11 @@ private struct StackedContributors: View {
             RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .fill(.quaternary.opacity(0.12))
                 .overlay {
-                    Text(model.isLoading ? "" : "Rien à répartir sur cette plage.")
-                        .font(.system(size: 10.5))
-                        .foregroundStyle(.tertiary)
+                    if !model.isLoading {
+                        Text("Rien à répartir sur cette plage.")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(.tertiary)
+                    }
                 }
         } else {
             VStack(alignment: .leading, spacing: 6) {

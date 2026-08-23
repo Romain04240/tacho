@@ -32,10 +32,12 @@ private struct Toolbar: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Picker("", selection: $model.preset) {
+            Picker(selection: $model.preset) {
                 ForEach(RangePreset.allCases) { preset in
                     Text(preset.label).tag(preset)
                 }
+            } label: {
+                EmptyView()
             }
             .pickerStyle(.segmented)
             .labelsHidden()
