@@ -19,6 +19,18 @@ DMG="dist/Tacho-$VERSION.dmg"
 
 test -d "$APP" || { echo "✘ pas de Release — lancez d'abord ./Scripts/release.sh"; exit 1; }
 
+# Le billet de notarisation est agrafé à l'application **avant** l'empaquetage
+# quand il existe déjà. Sans lui, une application copiée hors de l'image et
+# lancée sur une machine hors ligne oblige Gatekeeper à interroger Apple, et
+# refuse à défaut de réponse. D'où deux passages : une première image sert à
+# obtenir le billet, la seconde le transporte.
+echo "▸ agrafage de l'application, s'il y a un billet"
+if xcrun stapler staple "$APP" >/dev/null 2>&1; then
+    echo "  ✔ application agrafée"
+else
+    echo "  · pas encore de billet — notarisez cette image, puis relancez ce script"
+fi
+
 echo "▸ préparation de l'image ($VERSION)"
 rm -rf "$STAGE" "$DMG"
 mkdir -p "$STAGE" dist
