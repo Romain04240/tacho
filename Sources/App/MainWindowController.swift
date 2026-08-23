@@ -81,9 +81,10 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     /// fenêtre, comme pour n'importe quelle autre application — au lieu de la
     /// poser sur le bureau courant.
     func present() {
-        // L'ordre compte : ordinaire d'abord, activation ensuite. C'est ce qui
-        // fait basculer macOS vers le bureau de la fenêtre au lieu de la poser
-        // sur celui où l'on se trouve.
+        // La bascule a déjà eu lieu, un tour de boucle plus tôt : la fenêtre
+        // est donc née alors que Tacho était une application ordinaire, elle a
+        // son propre bureau, et l'activation nous y emmène au lieu de la poser
+        // par-dessus ce qu'on regardait.
         ActivationPolicy.becomeRegular()
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)

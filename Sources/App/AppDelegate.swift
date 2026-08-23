@@ -236,7 +236,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // par-dessus l'application en plein écran qu'on regardait. Née alors
         // que l'application est ordinaire, elle a son propre bureau, et
         // l'activation nous y emmène.
-        ActivationPolicy.becomeRegular()
+        // Un tour de boucle sépare la bascule de la création : AppKit ne
+        // termine pas la transition dans le même tour, et une fenêtre posée
+        // trop tôt n'apparaît pas du tout.
+        if ActivationPolicy.becomeRegular() {
+            DispatchQueue.main.async { [weak self] in self?.openWindow(model) }
+        } else {
+            openWindow(model)
+        }
+    }
+
+    private func openWindow(_ model: AppModel) {
         if window == nil { window = MainWindowController(model: model) }
         window?.present()
     }

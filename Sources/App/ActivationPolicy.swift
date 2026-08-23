@@ -22,9 +22,16 @@ import AppKit
 enum ActivationPolicy {
 
     /// Passe en application ordinaire. À appeler avant d'afficher une fenêtre.
-    static func becomeRegular() {
-        guard NSApp.activationPolicy() != .regular else { return }
+    ///
+    /// Rend `true` si la politique a effectivement changé. L'appelant doit
+    /// alors **laisser passer un tour de boucle** avant de créer sa fenêtre :
+    /// AppKit ne termine pas la transition dans le même tour, et une fenêtre
+    /// posée trop tôt n'apparaît pas du tout.
+    @discardableResult
+    static func becomeRegular() -> Bool {
+        guard NSApp.activationPolicy() != .regular else { return false }
         NSApp.setActivationPolicy(.regular)
+        return true
     }
 
     /// Repasse en élément de barre de menus, s'il ne reste aucune fenêtre.
