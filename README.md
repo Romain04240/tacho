@@ -18,6 +18,12 @@ Signed and notarised by Apple — macOS 14 or later.
 
 </div>
 
+**En français :** Tacho garde un historique local de l’activité de votre Mac pour comprendre un ralentissement même après sa disparition.
+
+[← All projects / Tous les projets](https://github.com/Romain04240)
+
+![Tacho showing the Mac activity timeline, load breakdown and busiest processes](Docs/images/window.png)
+
 ---
 
 ## Why "Tacho"
@@ -52,8 +58,6 @@ That is the whole point. Everything below serves it.
 ---
 
 ## What it looks like
-
-![The Tacho window](Docs/images/window.png)
 
 **Left column — the machine at a glance.** The tachograph disc draws the whole
 displayed range as a single object: one spoke per moment, its length the load.
